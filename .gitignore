@@ -1,0 +1,39 @@
+# Private recovery files
+/private-recovery/
+
+# Firmware images, extraction output, and backup archives
+*.bin
+*.rom
+*.fd
+*.cap
+*.efi
+*.ffs
+*.fv
+*.dump
+*.log
+*.zip
+*.tar
+*.tar.*
+*.tgz
+*.7z
+
+# Python caches and local environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# Editor and local tool settings
+.idea/
+*.iml
+.DS_Store
+/.agents/
+/.aws/
+/.codex/
+
+# Local credentials and environment files
+.env
+.env.*
+!.env.example
+*.key
+*.pem
