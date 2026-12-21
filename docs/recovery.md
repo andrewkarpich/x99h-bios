@@ -1,17 +1,17 @@
-# Восстановление запуска без видеокарты
+# Restore and verify headless boot
 
-Инструкция относится к профилю, проверенному на X99H V2.0 с AMI Aptio V 5.11. Для доступа к Setup использовалась GTX 760 с монитором.
+This procedure uses the profile tested on an X99H V2.0 with AMI Aptio V 5.11. A GTX 760 and monitor provided access to Setup.
 
-1. В `Advanced → CSM Configuration` проверьте `Video = UEFI`. Если пункт скрыт и требуется изменить его значение, временно включите `CSM Support`, выставьте `Video = UEFI`, сохраните через F10 и перезагрузитесь с картой.
-2. Снова зайдите в Setup и выставьте `CSM Support = Disabled`, `Fast Boot = Disabled` и `Network Stack = Enabled`. В разделе Boot выберите первой UEFI-запись вашей ОС с системного диска. Сохраните параметры и проверьте запуск с картой.
-3. Штатно выключите сервер, отключите питание, снимите видеокарту и включите. Подождите до двух минут и проверьте SSH по обычному адресу узла.
-4. В подходящее окно проверьте обычную перезагрузку без карты. Успешный вход по SSH после холодного старта и после перезагрузки подтверждает оба сценария.
+1. In `Advanced → CSM Configuration`, check that `Video = UEFI`. If the option is hidden and you need to change it, temporarily enable `CSM Support`, set `Video = UEFI`, save with F10, and reboot with the card installed.
+2. Enter Setup again and select `CSM Support = Disabled`, `Fast Boot = Disabled`, and `Network Stack = Enabled`. In the Boot menu, make the OS's UEFI entry on the system drive the first option. Save and confirm that the system boots with the card installed.
+3. Shut down the system, disconnect power, remove the graphics card, and power it back on. Wait up to two minutes and check SSH at the system's usual address.
+4. During a suitable maintenance window, check a normal reboot with the card still removed. SSH after both a cold boot and a reboot confirms both scenarios.
 
-Если после длительного отключения питания сбилось время, выставьте его и проверьте сохранение часов и настроек после полного обесточивания с установленной картой. При повторном сбросе проверьте батарейку CMOS.
+If the clock lost its time after a long power disconnect, set the time and check that the clock and settings survive another full power disconnect with the graphics card installed. If they reset again, check the CMOS battery.
 
-В прежнем рабочем снимке `Ipv4 PXE Support` и `Ipv6 PXE Support` были включены. Запись `proxmox` стояла первой, и система загружалась с SSD. Отдельный параметр `VGA Support` был `EFI Driver`. Он скрывается при отключённом `Fast Boot`. Значение `Video = Do Not Launch` на исследованной плате однажды сорвало запуск даже с GTX 760.
+The earlier working snapshot had `Ipv4 PXE Support` and `Ipv6 PXE Support` enabled. The SSD's `proxmox` entry was first in the boot order, and the system booted from the SSD. The separate `VGA Support` setting was `EFI Driver`. Setup hides it when Fast Boot is disabled. On the test board, `Video = Do Not Launch` once prevented boot even with the GTX 760 installed.
 
-Следующие команды читают данные текущего запуска. Для подтверждения аппаратного состава смотрите вывод `lspci`, для проверки пути загрузки и адреса узла — вывод `efibootmgr` и `ip`.
+On Linux, use the following read-only commands to confirm the current boot ID, PCI devices, EFI boot path, and IP addresses.
 
 ```sh
 cat /proc/sys/kernel/random/boot_id
@@ -20,4 +20,4 @@ efibootmgr -v
 ip -br addr
 ```
 
-Если SSH без карты недоступен, после возврата карты посмотрите `journalctl --list-boots -n 8 --no-pager`. Отдельная запись от неудачной попытки позволит проверить, увидело ли ядро Realtek и появился ли Ethernet. Отсутствие записи оставляет открытым сбой на этапе прошивки, загрузчика или раннего ядра.
+If SSH is unavailable during the headless attempt, put the card back and run `journalctl --list-boots -n 8 --no-pager` after boot. An entry for the failed attempt lets you check whether the kernel detected the Realtek controller and whether Ethernet came up. If there is no entry, the firmware, bootloader, and early kernel remain possible failure points.

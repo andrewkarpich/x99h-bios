@@ -1,29 +1,29 @@
-# Проверка совместимости и сборка BIOS
+# Check compatibility and build a BIOS image
 
-Понадобятся Python 3 с модулем `lzma` и два независимых полных чтения SPI по 16 МиБ с одной платы. Храните исходные файлы отдельно. Они содержат настройки конкретной платы и могут понадобиться для восстановления программатором.
+You need Python 3 with the `lzma` module and two independent full 16 MiB SPI reads from the same board. Keep the original reads separately. They contain board-specific settings and may be needed for recovery with a programmer.
 
-На исследованной плате для чтения использовался flashrom 1.4.0 с программатором `internal:ich_spi_mode=hwseq`. Метод чтения зависит от платы и доступности SPI. Используйте руководство к своему оборудованию и [справку flashrom](https://manpages.debian.org/trixie/flashrom/flashrom.8.en.html).
+The test board was read with flashrom 1.4.0 using `internal:ich_spi_mode=hwseq`. The available read method depends on the board and SPI access. Consult your hardware documentation and the [flashrom manual](https://manpages.debian.org/trixie/flashrom/flashrom.8.en.html).
 
-Из корня репозитория запустите проверку совместимости:
+Run the compatibility check from the repository root.
 
 ```sh
 python3 build_headless.py spi-read-1.bin spi-read-2.bin
 ```
 
-Скрипт сравнивает чтения, проверяет SHA-256 Flash Descriptor и исходного кода BIOS, затем проверяет, совпадает ли собранный код с эталоном. При несовпадении скрипт останавливается. Номер `5.11` в Setup может совпадать у разных сборок.
+The script compares the reads, checks the SHA-256 hashes of the Flash Descriptor and stock BIOS code, then verifies that the rebuilt code matches the tested reference. It stops on a mismatch. Different builds can show the same `5.11` version in Setup.
 
-Чтобы сохранить результат, укажите имя нового файла:
+To save the result, specify a new output file.
 
 ```sh
 python3 build_headless.py spi-read-1.bin spi-read-2.bin --output headless-local.bin
 ```
 
-Собранный файл содержит данные вашей платы. Сохраните его локально вместе с исходными чтениями и SHA-256. Итоговый SHA-256 полного файла зависит от данных платы. SHA-256 области кода от `0x880000` до конца образа должен всегда совпасть с проверенным эталоном `ecc8f636b93c4cc1594110009b2422fb5e56f9567465c22c4eaca6bb5bcacfca`.
+Keep the output locally with the original reads and the reported SHA-256. The full image hash depends on the data from your board. The SHA-256 of the code region from `0x880000` through the end of the image must match the tested reference, `ecc8f636b93c4cc1594110009b2422fb5e56f9567465c22c4eaca6bb5bcacfca`.
 
-## Установка на совместимую плату
+## Installation on a compatible board
 
-Патчер создаёт файл и не обращается к микросхеме. Перед записью убедитесь, что сможете восстановить исходный SPI при потере POST. Если для вашей платы нет проверенного способа восстановления, ограничьтесь настройками BIOS и офлайн-проверкой совместимости.
+The patcher produces a file offline. Before flashing, make sure you can restore the original SPI contents if the board fails to POST. Without a tested recovery method for your board, stop after checking the BIOS settings and offline compatibility.
 
-На исследованной плате запись выполнялась через flashrom с Intel Flash Descriptor и выбором только BIOS-региона (`--ifd -i bios`). Перед записью проверяли совпадение текущего BIOS с исходным чтением, после записи выполняли отдельную проверку и читали SPI обратно для сравнения. Используйте этот метод только при подтверждённой поддержке на вашем экземпляре. См. [параметры выбора региона и проверки flashrom](https://manpages.debian.org/trixie/flashrom/flashrom.8.en.html).
+On the test board, flashrom used the Intel Flash Descriptor to select the BIOS region only (`--ifd -i bios`). Before writing, the current BIOS was checked against the source read. The write was followed by a separate verification and a full SPI readback comparison. Confirm that your board supports the method before using it. See the [flashrom manual for region selection and verification](https://manpages.debian.org/trixie/flashrom/flashrom.8.en.html).
 
-После записи выставьте [рабочий профиль BIOS](recovery.md), проверьте загрузку с GPU и затем повторите холодный старт без него. Подтверждённый результат относится к одной плате. Офлайн-совпадение кода определяет совместимость дампа, а запуск конкретного экземпляра подтверждается аппаратным тестом.
+After flashing, apply the [tested BIOS settings](recovery.md), confirm that the system boots with the GPU, then try a cold boot with the card removed. The confirmed hardware result is from one board. An offline code match establishes image compatibility. Successful boot on another board still requires a hardware test.

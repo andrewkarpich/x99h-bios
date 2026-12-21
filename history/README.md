@@ -1,13 +1,13 @@
-# История исследования
+# Investigation history
 
-Цель состояла в том, чтобы X99H V2.0 загружала ОС с физически снятой видеокартой. На исходной конфигурации с GTX 760 система работала, без неё сеть не появлялась. Первые изменения BIOS и эксперименты с загрузчиком сами по себе проблему не решили.
+The goal was to boot an X99H V2.0 with the graphics card physically removed. In the original configuration the system worked with a GTX 760 and lost network access without it. The early firmware changes and bootloader experiments did not restore headless boot on their own.
 
-Первый рабочий старт без карты появился на экспериментальном BIOS после переключения `Video = UEFI` и отключения CSM. Затем из прошивки и ОС убрали диагностические маркеры и временные настройки. Очищенный BIOS прошёл аппаратные проверки запуска после выключения и обычной перезагрузки. Уже на другом системном SSD плата тоже запускалась без карты. После долгого обесточивания запуск восстановился при повторной настройке BIOS.
+The first successful boot without the card used the experimental BIOS after switching `Video` to `UEFI` and disabling CSM. The temporary diagnostics were then removed from the BIOS and OS. The cleaned image passed a normal reboot and a start after shutdown. The board also booted without the card after moving to a different system SSD. After a later long power disconnect, restoring the BIOS profile brought headless boot back.
 
-| Материал | Что в нём |
+| Document | What it covers |
 |---|---|
-| [Хронология по этапам](stages.md) | Что меняли, что показала плата и почему некоторые направления закрыли. |
-| [Результаты и ограничения](../docs/results.md) | Подтверждённая конфигурация, три оставшиеся правки и пределы проверки. |
-| [Воспроизведение финального образа](../docs/build.md) | Сборка того же кода BIOS из совместимого дампа владельца. |
+| [Timeline](stages.md) | The changes tested, the board's response, and why some approaches were dropped. |
+| [Test results](../docs/results.md) | The working configuration, the three remaining firmware changes, and what the tests covered. |
+| [Building the final BIOS](../docs/build.md) | How to reproduce the tested code using a compatible SPI read from your board. |
 
-В локальной рабочей копии подробный журнал лежит в `private-recovery/research/EXPERIMENT_HISTORY.md`. Там же хранятся скрипты, аудио, промежуточные образы и сырые журналы. Публичная история включает результаты и ход проверки.
+The full experiment log, scripts, recordings, intermediate images, and raw logs are kept in the local `private-recovery/research/` directory.

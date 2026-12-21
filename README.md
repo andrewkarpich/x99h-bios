@@ -1,26 +1,28 @@
 # X99H V2.0 headless boot
 
-Патчер BIOS для запуска X99H V2.0 с физически снятой видеокартой. Он собирает образ из двух совпадающих чтений SPI вашей платы и сохраняет её NVRAM, Flash Descriptor и Intel ME. Проверка совместимости принимает только точную заводскую сборку AMI Aptio V 5.11 с протестированной раскладкой. Маркировки платы и номера BIOS для проверки недостаточно.
+BIOS patcher for booting an X99H V2.0 motherboard with the graphics card physically removed. It builds an image from two matching SPI reads of your board and preserves its NVRAM, Flash Descriptor, and Intel ME region. The compatibility check accepts the exact factory build of AMI Aptio V 5.11 used in testing. The board label and BIOS version alone are insufficient to establish a match.
 
-На одной X99H V2.0 подтверждены холодный старт и обычная перезагрузка без GPU. Код BIOS, который собирает патчер, побайтно совпадает с проверенным на этой плате. Другие экземпляры ещё не проверены. Proxmox VE использовался для аппаратной проверки. Патчер работает с BIOS независимо от установленной системы.
+[Русская версия](README.ru.md)
 
-Сначала попробуйте настройки ниже на исходном BIOS. На исследованной плате такой контроль отдельно не проводился. Если система загружается без GPU с этими настройками, прошивка ей не нужна.
+Cold boot and normal reboot without a GPU were confirmed on one X99H V2.0. The patcher reproduces the tested BIOS code byte for byte. Other boards have yet to be tested. Proxmox VE was the test OS. The patcher works on firmware images independently of the installed OS.
 
-| Параметр | Рабочее значение |
+Try these settings on the stock BIOS first. The project did not test this exact profile on unmodified firmware. If the board boots without a GPU with these settings, no firmware update is needed.
+
+| BIOS setting | Tested value |
 |---|---|
 | Fast Boot | Disabled |
 | Advanced → CSM Configuration → Video | UEFI |
 | Advanced → CSM Configuration → CSM Support | Disabled |
 | Network Stack Configuration → Network Stack | Enabled |
-| Boot Option #1 | UEFI-запись вашей ОС на системном диске |
+| Boot Option #1 | The OS's UEFI entry on the system drive |
 
-Перед снятием GPU убедитесь, что система уже загружается в режиме UEFI. Если `Video` скрыт после отключения CSM и его значение нужно восстановить, порядок сохранения описан в [инструкции](docs/recovery.md). Включённый `Network Stack` был в сохранённом рабочем профиле. Его влияние отдельно не проверялось.
+Confirm that the OS boots in UEFI mode before removing the GPU. If disabling CSM hides the `Video` option, follow the order in the [setup guide](docs/recovery.md). UEFI Network Stack was enabled in the known working profile. Its effect on boot was not tested in isolation.
 
-Испытанный стенд — X99H V2.0 с Intel B85, Xeon E5-2680 v4 без встроенной графики и четырьмя модулями DDR4. Proxmox видел около 31 ГиБ памяти. Для доступа к Setup использовалась GTX 760. После снятия карты адрес Realtek на шине PCI менялся, поэтому в Proxmox имя сетевого интерфейса было привязано к его MAC.
+The test system used an X99H V2.0 with Intel B85, a Xeon E5-2680 v4 without integrated graphics, and four DDR4 modules. Proxmox reported about 31 GiB of RAM. A GTX 760 provided access to Setup. Removing it changed the PCI address of the Realtek Ethernet controller, so the OS pinned the interface name by MAC address.
 
-- [Проверка совместимости и сборка своего образа](docs/build.md)
-- [Восстановление настроек и проверка запуска](docs/recovery.md)
-- [Исходная прошивка и контрольные суммы](firmware/README.md)
-- [История экспериментов](history/README.md)
+- [Check compatibility and build an image](docs/build.md)
+- [Restore the BIOS settings and verify headless boot](docs/recovery.md)
+- [Firmware baseline and checksums](firmware/README.md)
+- [Experiment history](history/README.md)
 
-При локальной работе храните чтения SPI и резервные копии в `private-recovery/`. Git игнорирует этот каталог. Патчер создаёт образ из двух чтений вашей платы.
+Store SPI reads and backups under `private-recovery/`, which Git ignores. The patcher creates a local image from reads of your own board.

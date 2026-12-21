@@ -1,18 +1,18 @@
-# Хронология экспериментов
+# Experiment timeline
 
-| Этап | Что проверяли | Что получилось |
+| Stage | What we tested | Result |
 |---|---|---|
-| Исходный BIOS | Контроль с GTX 760 и без неё. Проверка настроек и периферии. | С картой ОС и сеть работали. Без карты слышали пять длинных сигналов, но их значение само по себе не определило место остановки. |
-| Stage 1 | Изменение обработки `EFI_UNSUPPORTED` в AMITSE BootFlow. | Без GPU загрузка не восстановилась. |
-| Stages 2–6 | Разбор StatusCodeDxe, UART, ConSplitter и BDS. В Stage 5 проверили обход диагностического UART на плате. | Без GPU отказ сохранился. Обычный вызов UART оказался недостаточным объяснением. |
-| Stage 7 | Офлайн-прототип программной консоли ConOut. | Прототип не удалось упаковать в исходный слот с необходимыми проверками. Этот вариант не записывался. |
-| Stage 8 и тесты GRUB | Пробовали тестовые EFI-драйвер и приложение, режимы консоли GRUB и звуковой маркер. | Надёжного аппаратного исполнения диагностических EFI-файлов не подтвердили. Изменения GRUB загрузку без GPU не восстановили. |
-| Stage 9 | ConSplitter перестал сообщать `No ConOut` при отсутствии физической консоли. | Пятёрка длинных сигналов исчезла, а сеть без GPU по-прежнему не появлялась. |
-| Stage 10A и последующие маркеры | Звуковые метки в BDS и AMITSE для сравнения прохождения этапов с GPU и без него. | Метки сузили область поиска. По отсутствию звука нельзя доказать точную точку остановки. |
-| Первый рабочий запуск | На экспериментальном BIOS выставили `Video = UEFI`, сохранили, затем отключили CSM и сняли GTX 760. | Сеть и доступ к ОС появились. Обычная перезагрузка и повторный запуск после выключения без GPU тоже прошли. |
-| Очистка финального BIOS | Убрали диагностические маркеры, перестановки BDS и тесты на стороне ОС. | Аппаратная запись с проверкой и оба сценария запуска без карты подтверждены. В финальном коде остались изменения AMITSE, StatusCodeDxe и ConSplitter. |
-| Перенос на другой SSD | Проверка загрузки существующей ОС через UEFI и сетевого имени при снятии GPU. | Без GPU изменился PCI-адрес Realtek. Привязка имени по MAC сохранила доступ к сети. |
-| Повторный запуск после длительного простоя | Восстановили рабочие параметры BIOS после обесточивания. | Пользователь сообщил о восстановленном холодном старте. В прежнем рабочем снимке `Network Stack` был включён. Необходимость этого параметра отдельно не проверялась. |
-| Подготовка патчера | Собрали финальный код из исходного чтения без переноса чужой NVRAM. | Сгенерированная область кода побайтно совпала с образом, проверенным на плате. Других аппаратных экземпляров пока не тестировали. |
+| Stock BIOS | Boots with and without a GTX 760, followed by checks of BIOS settings and peripherals. | The OS and network worked with the card installed. Five long beeps occurred without it, but the sound alone could not identify where boot stopped. |
+| Stage 1 | Changed `EFI_UNSUPPORTED` handling in AMITSE BootFlow. | The board still failed to boot without a GPU. |
+| Stages 2–6 | Examined StatusCodeDxe, UART, ConSplitter, and BDS. Stage 5 tested a bypass of diagnostic UART output on the board. | The problem persisted without a GPU. The ordinary UART path alone did not explain the failure. |
+| Stage 7 | Prototyped a software ConOut in an offline build. | The prototype could not fit back into the original slot with the required checks. It was never flashed. |
+| Stage 8 and GRUB tests | Tried a diagnostic EFI driver and application, GRUB console modes, and an audio marker. | The test EFI files did not reliably demonstrate execution on the board. The GRUB settings did not restore headless boot. |
+| Stage 9 | Suppressed the ConSplitter `No ConOut` report when there was no physical console. | The five long beeps stopped. Network access still failed to appear without the GPU. |
+| Stage 10A and later markers | Used audio markers in BDS and AMITSE to compare progress with and without a GPU. | The markers narrowed the investigation. An absent tone could not identify the precise point of failure. |
+| First working boot | On the experimental BIOS, set and saved `Video = UEFI`, then disabled CSM and removed the GTX 760. | The network and OS became reachable. Both a reboot and a start after shutdown succeeded without the GPU. |
+| Final BIOS cleanup | Removed the audio markers, BDS reordering, and temporary OS diagnostics. | The flash verified successfully, and both headless boot scenarios passed. AMITSE, StatusCodeDxe, and ConSplitter changes remained. |
+| System SSD swap | Tested the existing UEFI boot path on another SSD and checked the network interface name with the GPU removed. | The Realtek controller changed PCI address. Naming the interface by MAC preserved network access. |
+| Recovery after a long power disconnect | Restored the working BIOS settings. | The owner reported a successful cold boot. Network Stack was enabled in the earlier working snapshot. Its effect was not tested separately. |
+| Patcher preparation | Rebuilt the final BIOS code from a stock SPI read while preserving the input NVRAM. | The code region matched the hardware-tested image byte for byte. Other boards have yet to be tested. |
 
-Потребность в трёх оставшихся изменениях при рабочем профиле Setup остаётся открытой. Поэтому инструкция начинается с проверки настроек на исходном BIOS. [Порядок настройки](../docs/recovery.md)
+Whether the three remaining changes are necessary with the working Setup profile is still unknown. Start by trying the settings on the stock BIOS. [Setup procedure](../docs/recovery.md)
