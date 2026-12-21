@@ -9,5 +9,3 @@ The first successful boot without the card used the experimental BIOS after swit
 | [Timeline](stages.md) | The changes tested, the board's response, and why some approaches were dropped. |
 | [Test results](../docs/results.md) | The working configuration, the three remaining firmware changes, and what the tests covered. |
 | [Building the final BIOS](../docs/build.md) | How to reproduce the tested code using a compatible SPI read from your board. |
-
-The full experiment log, scripts, recordings, intermediate images, and raw logs are kept in the local `private-recovery/research/` directory.

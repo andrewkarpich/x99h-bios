@@ -8,4 +8,4 @@ The project uses two independent SPI reads taken from the test X99H V2.0 before 
 | Stock BIOS code checked by the patcher | `0x880000–0xffffff` | `e23e54dbd5018c5ee12e56430d492f37eecb55441771628f1d4c21618d91b69d` |
 | Patched BIOS code | `0x880000–0xffffff` | `ecc8f636b93c4cc1594110009b2422fb5e56f9567465c22c4eaca6bb5bcacfca` |
 
-Both the full SPI image and the BIOS region contain board-specific NVRAM. Original reads are kept locally in `private-recovery/stock/`. Owners of other boards should save their own reads for building and recovery. The patcher checks their Flash Descriptor and stock code to determine compatibility. [Build an image from your own SPI reads](../docs/build.md)
+Both the full SPI image and the BIOS region contain board-specific NVRAM. Before flashing, save two matching full SPI reads of your own board and keep a verified copy on a separate drive. The patcher checks the Flash Descriptor and stock code to determine compatibility. [Back up your board and build an image](../docs/build.md)

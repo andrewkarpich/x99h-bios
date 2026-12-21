@@ -25,4 +25,4 @@ The test system used an X99H V2.0 with Intel B85, a Xeon E5-2680 v4 without inte
 - [Firmware baseline and checksums](firmware/README.md)
 - [Experiment history](history/README.md)
 
-Store SPI reads and backups under `private-recovery/`, which Git ignores. The patcher creates a local image from reads of your own board.
+**Before patching or flashing, make two independent full 16 MiB SPI reads from your own board.** Confirm that they match byte for byte and keep a verified copy on a separate drive. You may need the exact original image to recover the board. [Backup and build instructions](docs/build.md)

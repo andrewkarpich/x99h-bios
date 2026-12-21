@@ -1,5 +1,6 @@
 # Private recovery files
 /private-recovery/
+/x99h-bios-recovery/
 
 # Firmware images, extraction output, and backup archives
 *.bin

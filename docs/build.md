@@ -1,6 +1,10 @@
 # Check compatibility and build a BIOS image
 
-You need Python 3 with the `lzma` module and two independent full 16 MiB SPI reads from the same board. Keep the original reads separately. They contain board-specific settings and may be needed for recovery with a programmer.
+You need Python 3 with the `lzma` module and two independent full 16 MiB SPI reads from the same board. Take both reads before patching or flashing. Confirm that they match byte for byte and keep a verified copy on a separate drive. The original reads contain board-specific settings and may be needed for recovery with a programmer.
+
+```sh
+cmp spi-read-1.bin spi-read-2.bin && sha256sum spi-read-1.bin spi-read-2.bin
+```
 
 The test board was read with flashrom 1.4.0 using `internal:ich_spi_mode=hwseq`. The available read method depends on the board and SPI access. Consult your hardware documentation and the [flashrom manual](https://manpages.debian.org/trixie/flashrom/flashrom.8.en.html).
 
